@@ -8,7 +8,7 @@ import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { setSidebarOpen } from '@/store/slices/uiSlice';
 import { usePathname } from 'next/navigation';
 import { toast } from 'react-toastify';
-import api from '@/services/api';
+import api, { getApiBaseUrl } from '@/services/api';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import { GlobalSearchModal } from '../shared/GlobalSearchModal';
 import {
@@ -54,8 +54,7 @@ export default function Navbar({ role = 'guest' }: { role?: Role }) {
 
     let eventSource: EventSource | null = null;
     try {
-      const baseUrl =
-        process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+      const baseUrl = getApiBaseUrl();
       eventSource = new EventSource(`${baseUrl}/notifications/stream`, {
         withCredentials: true,
       });

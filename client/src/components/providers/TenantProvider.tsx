@@ -1,7 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '@/services/api';
+import { ENDPOINTS } from '@/services/endpoints';
 
 interface Tenant {
   id: string;
@@ -37,9 +38,9 @@ export const TenantProvider = ({ children }: { children: React.ReactNode }) => {
     const fetchTenant = async () => {
       try {
         const domain = window.location.hostname;
-        const res = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/tenants/resolve?domain=${domain}`
-        );
+        const res = await api.get(ENDPOINTS.TENANTS.RESOLVE, {
+          params: { domain },
+        });
 
         const data = res.data.data;
         setTenant(data);

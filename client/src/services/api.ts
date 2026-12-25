@@ -1,7 +1,45 @@
 import axios from 'axios';
 
+function normalizeApiBaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, '');
+  if (!trimmed || trimmed === '/api') {
+    return '/api';
+  }
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+/**
+ * Resolves the API base URL from NEXT_PUBLIC_API_URL / NEXT_PUBLIC_BACKEND_URL,
+ * falling back to same-origin `/api` in hosted environments (e.g. Vercel rewrites)
+ * and `http://localhost:5000/api` for local development.
+ */
+export function getApiBaseUrl(): string {
+  const envUrl =
+    process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BACKEND_URL;
+
+  if (envUrl && envUrl.trim()) {
+    return normalizeApiBaseUrl(envUrl);
+  }
+
+  if (typeof window !== 'undefined') {
+    const { hostname } = window.location;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return 'http://localhost:5000/api';
+    }
+    return '/api';
+  }
+
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}/api`;
+  }
+
+  return process.env.NODE_ENV === 'production'
+    ? '/api'
+    : 'http://localhost:5000/api';
+}
+
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
+  baseURL: getApiBaseUrl(),
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',

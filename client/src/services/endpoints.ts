@@ -14,6 +14,7 @@ export const ENDPOINTS = {
     DISABLE_2FA: '/auth/2fa/disable',
   },
   TENANTS: {
+    RESOLVE: '/tenants/resolve',
     GET_CURRENT: '/tenants/current',
     GET_BY_SLUG: (slug: string) => `/tenants/slug/${slug}`,
   },
