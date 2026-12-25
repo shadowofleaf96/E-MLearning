@@ -1,9 +1,18 @@
 import { CorsOptions } from 'cors';
 import { env } from './env';
 
-const allowedOrigins = ['http://localhost:3000', env.FRONTEND_URL].filter(
-  Boolean
-) as string[];
+const allowedOrigins = [
+  'http://localhost:3000',
+  env.FRONTEND_URL,
+  env.BACKEND_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  process.env.VERCEL_BRANCH_URL
+    ? `https://${process.env.VERCEL_BRANCH_URL}`
+    : undefined,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined,
+].filter(Boolean) as string[];
 
 export const corsOptions: CorsOptions = {
   origin: (
@@ -44,6 +53,11 @@ export const corsOptions: CorsOptions = {
       }
     }
 
+    // Allow Vercel preview/production deployments when running on Vercel
+    if (process.env.VERCEL && /^https:\/\/[\w-]+\.vercel\.app$/.test(origin)) {
+      return callback(null, true);
+    }
+
     callback(new Error('Not allowed by CORS'), false);
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'],
@@ -54,6 +68,7 @@ export const corsOptions: CorsOptions = {
     'Accept',
     'Authorization',
     'X-Tenant-ID',
+    'X-Tenant-Slug',
   ],
   credentials: true,
 };

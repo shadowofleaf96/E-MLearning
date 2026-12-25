@@ -31,6 +31,10 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: 'code-runner' });
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Code Runner Service listening on port ${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Code Runner Service listening on port ${PORT}`);
+  });
+}
+
+export default app;

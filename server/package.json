@@ -1,6 +1,7 @@
 {
   "name": "jsnxt-boilerplate-backend",
   "version": "1.0.0",
+  "main": "dist/app.js",
   "private": true,
   "scripts": {
     "dev": "tsx watch src/app.ts",

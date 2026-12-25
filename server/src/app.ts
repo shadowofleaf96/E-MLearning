@@ -1,5 +1,8 @@
 // @ts-check
 import 'dotenv/config';
+if (!process.env.POSTGRESQL_DATABASE_URL && process.env.DATABASE_URL) {
+  process.env.POSTGRESQL_DATABASE_URL = process.env.DATABASE_URL;
+}
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -46,6 +49,7 @@ import learningPathsRoutes from './modules/learning-paths/learning-paths.routes'
 import integrationsRoutes from './modules/integrations/integrations.routes';
 
 const app = express();
+app.set('trust proxy', 1);
 
 // ─── Global Middleware ──────────────────────────────────────
 app.use(useragent.express());
@@ -61,6 +65,11 @@ app.use(apiLimiter);
 // ─── Static Files ───────────────────────────────────────────
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/public', express.static(path.join(__dirname, '../public')));
+
+// ─── Health Check ───────────────────────────────────────────
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.status(200).json({ status: 'ok', service: 'server' });
+});
 
 // ─── Tenant Resolution ─────────────────────────────────────
 app.use(tenantResolver);
@@ -99,8 +108,10 @@ app.use('/api/integrations', integrationsRoutes);
 
 app.use(errorHandler);
 
-app.listen(env.PORT, () => {
-  logger.info(`Server running in ${env.NODE_ENV} mode on port ${env.PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(env.PORT, () => {
+    logger.info(`Server running in ${env.NODE_ENV} mode on port ${env.PORT}`);
+  });
+}
 
 export default app;

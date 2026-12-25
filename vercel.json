@@ -7,11 +7,13 @@
     },
     "code-runner-service": {
       "root": "code-runner-service",
-      "framework": "express"
+      "framework": "express",
+      "entrypoint": "src/index.ts"
     },
     "server": {
       "root": "server",
-      "framework": "express"
+      "framework": "express",
+      "entrypoint": "src/app.ts"
     }
   },
   "redirects": [
