@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { generate } from 'otplib';
+import { generate } from '../utils/totp';
 import prisma from '../shared/database/prisma';
 
 const BASE_URL = 'http://localhost:5000/api';

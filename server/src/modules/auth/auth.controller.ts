@@ -12,7 +12,7 @@ import {
   generateRefreshToken,
   verifyRefreshToken,
 } from '../../utils/jwt';
-import { generateSecret, verify, generateURI } from 'otplib';
+import { generateSecret, verify, generateURI } from '../../utils/totp';
 import QRCode from 'qrcode';
 import { sendEmail } from '../../utils/email';
 import { generateUniqueUsername } from '../../utils/generateUsername';
