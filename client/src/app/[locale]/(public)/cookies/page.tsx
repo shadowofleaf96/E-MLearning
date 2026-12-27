@@ -1,33 +1,36 @@
 'use client';
 
 import React from 'react';
+import LegalPageLayout from '../components/LegalPageLayout';
 
 export default function CookiesPage() {
   return (
-    <div className="bg-surface-bg text-on-surface font-body-md min-h-screen flex flex-col">
-      <main className="grow max-w-[800px] mx-auto w-full px-4 py-16">
-        <h1 className="font-display-lg text-4xl font-bold mb-8">
-          Cookie Policy
-        </h1>
-        <div className="prose prose-slate max-w-none text-on-surface-variant">
-          <p className="mb-4">Last updated: June 2026</p>
-          <h2 className="font-headline-md text-2xl font-bold mt-8 mb-4 text-on-surface">
-            What Are Cookies?
-          </h2>
-          <p className="mb-4">
-            Cookies are small text files stored on your device when you visit
-            our platform. We use them to enhance your learning experience.
-          </p>
-          <h2 className="font-headline-md text-2xl font-bold mt-8 mb-4 text-on-surface">
-            How We Use Them
-          </h2>
-          <p className="mb-4">
-            We use essential cookies to keep you logged in and functional
-            cookies to remember your theme preferences (like dark mode in the
-            code editor).
-          </p>
-        </div>
-      </main>
-    </div>
+    <LegalPageLayout
+      title="Cookie Policy"
+      subtitle="Details about the essential and functional cookies used across our platform."
+      lastUpdated="June 2026"
+    >
+      <div>
+        <h2 className="font-headline-md text-xl md:text-2xl font-bold mb-2 text-on-surface">
+          1. What Are Cookies?
+        </h2>
+        <p>
+          Cookies are small text files stored on your device when you visit our
+          platform. We use them to enhance security and provide a seamless
+          learning experience.
+        </p>
+      </div>
+
+      <div>
+        <h2 className="font-headline-md text-xl md:text-2xl font-bold mb-2 text-on-surface">
+          2. How We Use Them
+        </h2>
+        <p>
+          We use essential cookies to keep you logged in and functional cookies
+          to remember your language, theme preferences (such as dark mode in the
+          code editor), and tenant workspace settings.
+        </p>
+      </div>
+    </LegalPageLayout>
   );
 }
