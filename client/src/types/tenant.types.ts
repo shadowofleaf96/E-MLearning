@@ -1,8 +1,5 @@
 export type SubscriptionPlan =
-  | 'free'
-  | 'starter'
-  | 'professional'
-  | 'enterprise';
+  'free' | 'starter' | 'professional' | 'enterprise';
 
 export interface Tenant {
   id: string;

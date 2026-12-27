@@ -190,9 +190,7 @@ export default function CreateUserModal({
                           setFormData({
                             ...formData,
                             status: e.target.value as
-                              | 'active'
-                              | 'inactive'
-                              | 'suspended',
+                              'active' | 'inactive' | 'suspended',
                           })
                         }
                         className="w-full px-4 py-2 border border-border-subtle rounded-xl text-sm focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors bg-surface-bg text-on-surface"

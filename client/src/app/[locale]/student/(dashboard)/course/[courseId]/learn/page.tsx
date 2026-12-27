@@ -13,11 +13,7 @@ import { CourseDiscussionsTab } from '@/modules/discussions/components/CourseDis
 import { ModuleAssignmentViewer } from '@/modules/assignments/components/ModuleAssignmentViewer';
 
 type TabState =
-  | 'overview'
-  | 'resources'
-  | 'notes'
-  | 'discussions'
-  | 'assignments';
+  'overview' | 'resources' | 'notes' | 'discussions' | 'assignments';
 
 const getYoutubeVideoId = (url: string) => {
   if (!url) return null;
