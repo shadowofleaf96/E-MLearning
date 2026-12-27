@@ -9,7 +9,8 @@
     "allowSyntheticDefaultImports": true,
     "outDir": "dist",
     "allowJs": true,
-    "lib": ["dom", "es6"],
+    "skipLibCheck": true,
+    "lib": ["dom", "es2022"],
     "baseUrl": "./",
     "paths": {
       "@/*": ["src/*"]

@@ -75,7 +75,7 @@ export function generateSecret(options?: { length?: number }): string {
 }
 
 export function generateURI(options: {
-  issuer?: string;
+  issuer: string;
   label: string;
   secret: string;
   algorithm?: HashAlgorithm;
