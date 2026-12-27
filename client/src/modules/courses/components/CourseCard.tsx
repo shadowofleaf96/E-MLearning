@@ -45,7 +45,9 @@ export default function CourseCard({ course }: CourseCardProps) {
       <div className="mt-4 flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
-            {course.price === 0 ? 'Free' : `${course.price} MAD`}
+            {Number(course.price) === 0
+              ? 'Free'
+              : `${Number(course.price).toFixed(2)} MAD`}
           </span>
         </div>
 

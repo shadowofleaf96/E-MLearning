@@ -473,7 +473,9 @@ export default function CourseModerationPage() {
                         <span>{course._count?.modules || 0} Modules</span>
                         <span>•</span>
                         <span>
-                          {course.price > 0 ? `$${course.price}` : 'Free'}
+                          {Number(course.price) > 0
+                            ? `$${Number(course.price).toFixed(2)}`
+                            : 'Free'}
                         </span>
                         <span>•</span>
                         <span>{course.category?.name || 'General'}</span>
@@ -592,8 +594,11 @@ export default function CourseModerationPage() {
                   </p>
                   <p className="text-xs text-on-surface-variant">
                     Category: {selectedCourse.category?.name || 'General'} •
-                    Price: ${selectedCourse.price} • Modules:{' '}
-                    {selectedCourse._count?.modules || 0}
+                    Price:{' '}
+                    {Number(selectedCourse.price) > 0
+                      ? `$${Number(selectedCourse.price).toFixed(2)}`
+                      : 'Free'}{' '}
+                    • Modules: {selectedCourse._count?.modules || 0}
                   </p>
                 </div>
               </div>

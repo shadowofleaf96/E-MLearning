@@ -1,4 +1,5 @@
 import '@/styles/index.css';
+import { notFound } from 'next/navigation';
 import { Inter, Hanken_Grotesk, JetBrains_Mono } from 'next/font/google';
 import { ReduxProvider } from '@/store/provider';
 import { ReCaptchaProvider } from 'next-recaptcha-v3';
@@ -44,6 +45,9 @@ export default async function RootLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  if (!i18nConfig.locales.includes(locale)) {
+    notFound();
+  }
   const { resources } = await initTranslations(locale, i18nNamespaces);
 
   return (

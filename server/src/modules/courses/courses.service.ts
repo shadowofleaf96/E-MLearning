@@ -355,9 +355,13 @@ export const coursesService = {
   },
 
   async createCourse(data: any, tenantId: string, instructorId: string) {
+    const payload = { ...data };
+    if (payload.price !== undefined && payload.price !== null) {
+      payload.price = Number(payload.price).toFixed(2);
+    }
     return prisma.course.create({
       data: {
-        ...data,
+        ...payload,
         tenantId,
         instructorId,
       },
@@ -383,9 +387,14 @@ export const coursesService = {
       throw AppError.forbidden('Access denied. You do not own this course.');
     }
 
+    const payload = { ...data };
+    if (payload.price !== undefined && payload.price !== null) {
+      payload.price = Number(payload.price).toFixed(2);
+    }
+
     return prisma.course.update({
       where: { id },
-      data,
+      data: payload,
     });
   },
 

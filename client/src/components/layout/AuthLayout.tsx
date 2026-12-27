@@ -179,7 +179,7 @@ export default function AuthLayout({
             Terms of Service
           </Link>
           <Link
-            href="/help"
+            href="/support"
             className="font-body-sm text-body-sm text-on-surface-variant dark:text-on-surface-variant hover:text-secondary dark:hover:text-secondary-fixed hover:underline transition-all"
           >
             Help Center

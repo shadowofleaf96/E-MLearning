@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
       },
       {
         source:
-          '/:path((?!en|fr|ar|api|_next|images|locales|uploads|favicon\\.ico).*)',
+          '/:path((?!(?:en|fr|ar|api|_next|images|locales|uploads|favicon\\.ico)(?:/|$)).*)',
         destination: '/en/:path*',
         permanent: false,
       },

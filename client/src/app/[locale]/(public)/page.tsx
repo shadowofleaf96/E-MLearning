@@ -212,7 +212,9 @@ export default function LandingPage() {
                       </span>
                     </div>
                     <div className="font-headline-md text-xl font-bold text-on-surface">
-                      ${course.price || 'Free'}
+                      {Number(course.price) > 0
+                        ? `$${Number(course.price).toFixed(2)}`
+                        : 'Free'}
                     </div>
                   </div>
                 </div>

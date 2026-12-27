@@ -36,7 +36,9 @@ const NAV_LINKS = [
 export default function GuestNavbar() {
   const pathname = usePathname();
   const params = useParams();
-  const locale = (params?.locale as string) || 'en';
+  const rawLocale = params?.locale as string | undefined;
+  const locale =
+    rawLocale && ['en', 'fr', 'ar'].includes(rawLocale) ? rawLocale : 'en';
 
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, isAuthenticated } = useAppSelector((state) => state.auth);
