@@ -1,25 +1,35 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../../shared/errors/AppError';
+import {
+  ensureDirectoryExists,
+  resolvePublicOrigin,
+} from '../../utils/fileUtils';
 import multer from 'multer';
 import path from 'path';
 import crypto from 'crypto';
 
+const uploadsDirectory = path.resolve(__dirname, '../../../public/uploads');
+
 // Multer Storage Configuration
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'public/uploads/');
-  },
-  filename: (req, file, cb) => {
-    // Generate a secure, unique filename
-    const uniqueSuffix = crypto.randomBytes(16).toString('hex');
-    const ext = path.extname(file.originalname);
-    cb(null, `${uniqueSuffix}${ext}`);
-  },
-});
+// On Vercel serverless, the filesystem is read-only outside /tmp and ephemeral across invocations,
+// so use memoryStorage and encode small images as portable data URIs unless an external bucket is configured.
+const storage = process.env.VERCEL
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (_req, _file, cb) => {
+        ensureDirectoryExists(uploadsDirectory);
+        cb(null, uploadsDirectory);
+      },
+      filename: (_req, file, cb) => {
+        const uniqueSuffix = crypto.randomBytes(16).toString('hex');
+        const ext = path.extname(file.originalname);
+        cb(null, `${uniqueSuffix}${ext}`);
+      },
+    });
 
 // File filter for security
 const fileFilter = (
-  req: Request,
+  _req: Request,
   file: Express.Multer.File,
   cb: multer.FileFilterCallback
 ) => {
@@ -60,10 +70,25 @@ export const uploadFile = async (
       throw AppError.badRequest('No file uploaded');
     }
 
-    // Construct the public URL
-    // In production, this would be an S3 or CDN URL.
-    // For MVP, we serve it directly from our express server.
-    const fileUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
+    if (process.env.VERCEL && req.file.buffer) {
+      const filename = `${crypto.randomBytes(16).toString('hex')}${path.extname(req.file.originalname)}`;
+      const fileUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+
+      res.status(201).json({
+        status: 'success',
+        data: {
+          url: fileUrl,
+          filename,
+          mimetype: req.file.mimetype,
+          size: req.file.size,
+        },
+      });
+      return;
+    }
+
+    const publicOrigin = resolvePublicOrigin(req);
+    const baseUrl = publicOrigin || `${req.protocol}://${req.get('host')}`;
+    const fileUrl = `${baseUrl}/uploads/${req.file.filename}`;
 
     res.status(201).json({
       status: 'success',

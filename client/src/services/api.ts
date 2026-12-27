@@ -38,6 +38,64 @@ export function getApiBaseUrl(): string {
     : 'http://localhost:5000/api';
 }
 
+const LOCAL_MEDIA_URL_REGEX =
+  /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/(?:uploads|images)\/.*)$/i;
+
+/**
+ * Rewrites hardcoded localhost/127.0.0.1 media URLs (from seeded or local DB records)
+ * to the active origin/API origin so HTTPS deployments never trigger Mixed Content errors.
+ */
+export function normalizeMediaUrl(url: string): string {
+  const match = url.match(LOCAL_MEDIA_URL_REGEX);
+  if (!match) {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.protocol === 'https:' &&
+      /^http:\/\/[^/]+\/(?:uploads|images)\//i.test(url)
+    ) {
+      return url.replace(/^http:\/\//i, 'https://');
+    }
+    return url;
+  }
+
+  const relativePath = match[1];
+
+  if (typeof window !== 'undefined') {
+    const { hostname } = window.location;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return url;
+    }
+  }
+
+  const apiBase = getApiBaseUrl();
+  if (apiBase.startsWith('http')) {
+    try {
+      const origin = new URL(apiBase).origin;
+      return `${origin}${relativePath}`;
+    } catch {
+      return relativePath;
+    }
+  }
+
+  return relativePath;
+}
+
+function normalizeResponseMediaUrls(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return normalizeMediaUrl(value);
+  }
+  if (Array.isArray(value)) {
+    return value.map(normalizeResponseMediaUrls);
+  }
+  if (value && typeof value === 'object') {
+    const obj = value as Record<string, unknown>;
+    for (const key of Object.keys(obj)) {
+      obj[key] = normalizeResponseMediaUrls(obj[key]);
+    }
+  }
+  return value;
+}
+
 const api = axios.create({
   baseURL: getApiBaseUrl(),
   timeout: 10000,
@@ -87,7 +145,12 @@ api.interceptors.request.use(
 );
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response?.data && typeof response.data === 'object') {
+      normalizeResponseMediaUrls(response.data);
+    }
+    return response;
+  },
   (error) => {
     // Handle auth failures, token expirations globally
     if (error.response && error.response.status === 401) {

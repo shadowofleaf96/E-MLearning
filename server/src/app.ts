@@ -17,6 +17,10 @@ import { tenantResolver } from './middlewares/tenantResolver';
 import { apiLimiter } from './middlewares/rateLimiter';
 import prisma from './shared/database/prisma';
 import { logger } from './utils/logger';
+import {
+  normalizeMediaUrlsInPayload,
+  resolvePublicOrigin,
+} from './utils/fileUtils';
 
 // Module routes
 import { authRoutes } from './modules/auth';
@@ -63,8 +67,22 @@ app.use(requestLogger);
 app.use(apiLimiter);
 
 // ─── Static Files ───────────────────────────────────────────
+app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/public', express.static(path.join(__dirname, '../public')));
+
+// Normalize legacy localhost upload URLs on public/HTTPS deployments
+app.use((req: Request, res, next) => {
+  const publicOrigin = resolvePublicOrigin(req);
+  if (publicOrigin) {
+    const originalJson = res.json.bind(res);
+    res.json = ((body: unknown) =>
+      originalJson(
+        normalizeMediaUrlsInPayload(body, publicOrigin)
+      )) as typeof res.json;
+  }
+  next();
+});
 
 // ─── Health Check ───────────────────────────────────────────
 app.get('/api/health', (_req: Request, res: Response) => {
